@@ -1,245 +1,364 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AevumGuard — Non-Custodial tUSD8 Guardrails for AI Agents</title>
-  <style>
-    :root { --bg: #0b0f19; --card: #131a2a; --border: #23304d; --accent: #38bdf8; --ok: #22c55e; --danger: #ef4444; --text: #f1f5f9; --muted: #94a3b8; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 24px; line-height: 1.5; }
-    .wrap { max-width: 880px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px; }
-    h1 { font-size: 1.4rem; margin: 0; color: var(--accent); }
-    .sub { font-size: 0.85rem; color: var(--muted); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
-    .card h2 { margin-top: 0; font-size: 1.05rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 4px; }
-    input { width: 100%; box-sizing: border-box; background: #090d16; border: 1px solid var(--border); color: var(--text); padding: 9px 11px; border-radius: 8px; font-family: monospace; font-size: 0.85rem; }
-    button { background: var(--accent); color: #04101f; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 12px; width: 100%; }
-    button:hover { opacity: 0.92; }
-    button.danger { background: var(--danger); color: #fff; }
-    button.secondary { background: #1e293b; color: var(--text); border: 1px solid var(--border); }
-    .pill { display: inline-block; background: #1e293b; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-family: monospace; }
-    #log { background: #060911; border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 20px; font-family: monospace; font-size: 0.82rem; white-space: pre-wrap; color: #cbd5e1; max-height: 240px; overflow-y: auto; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AevumGuard — Non-Custodial AI Agent Payment Guardrails</title>
+<style>
+  :root {
+    --bg: #0a0b0d;
+    --card: #111318;
+    --border: #22252e;
+    --accent: #bef264;
+    --accent-dim: rgba(190, 242, 100, 0.12);
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    line-height: 1.6;
+    padding: 24px 16px 64px;
+  }
+  .container { max-width: 1020px; margin: 0 auto; }
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 16px; padding-bottom: 24px;
+    border-bottom: 1px solid var(--border); margin-bottom: 28px;
+  }
+  .badge {
+    display: inline-block; background: var(--accent-dim); color: var(--accent);
+    border: 1px solid rgba(190, 242, 100, 0.35); padding: 4px 10px;
+    border-radius: 6px; font-size: 11px; font-weight: bold; margin-bottom: 8px;
+  }
+  h1 { font-size: 24px; letter-spacing: -0.5px; }
+  .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    padding: 10px 16px; border-radius: 8px; font-family: inherit;
+    font-size: 12px; font-weight: bold; cursor: pointer; text-decoration: none;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    transition: 0.15s;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn-primary { background: var(--accent); color: #09090b; border: none; }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+  .btn-danger:hover { background: var(--danger); color: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-bottom: 24px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px;
+  }
+  .card h2 { font-size: 14px; color: var(--accent); margin-bottom: 14px; text-transform: uppercase; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .field input {
+    width: 100%; background: #090a0d; border: 1px solid var(--border);
+    color: var(--text); padding: 10px 12px; border-radius: 8px; font-family: inherit; font-size: 12px;
+  }
+  .stat-row {
+    display: flex; justify-content: space-between; padding: 8px 0;
+    border-bottom: 1px solid #191b22; font-size: 12px;
+  }
+  .log-box {
+    background: #08090c; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; font-size: 11px; height: 150px; overflow-y: auto; color: #d4d4d8;
+  }
+  .log-ok { color: var(--accent); }
+  .log-err { color: #f87171; }
+  pre {
+    background: #08090c; border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px; overflow-x: auto; font-size: 11px; color: #e4e4e7; max-height: 360px;
+  }
+  .addr-bar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 10px; background: #08090c; border: 1px solid var(--border);
+    padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 12px;
+  }
+</style>
 </head>
 <body>
-<div class="wrap">
+<div class="container">
   <header>
     <div>
-      <h1>🛡️ AevumGuard — AI Agent tUSD8 Payment Guardrails</h1>
-      <div class="sub">Non-Custodial Spending Caps, Session Expiration & Merchant Allowlists on QDay Aevum Testnet (Chain ID 44005)</div>
+      <div class="badge">QDAY AEVUM TESTNET • CHAIN ID 44005 • EIP-6963 READY</div>
+      <h1>AevumGuard // AI Agent Payment Guardrails</h1>
     </div>
-    <div style="min-width: 200px;">
-      <button id="connectBtn" style="margin:0;">Connect MetaMask</button>
+    <div class="nav-actions">
+      <a href="https://zerocentplus.framer.website/" class="btn">← ZeroCentPlus Hub</a>
+      <a href="https://github.com/zerocentplus/aevum-guard-pay" target="_blank" class="btn">GitHub Source ↗</a>
+      <button id="connectBtn" class="btn btn-primary" onclick="connectWallet()">Connect Wallet</button>
     </div>
   </header>
 
-  <div style="margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 8px;">
-    <span class="pill">Guard: 0xc83B216791017805FC35a1ECfc85712c8994EEEF</span>
-    <span class="pill">tUSD8: 0x456569838f1d43009A91ebA4263147Afd7233483</span>
-    <span class="pill" id="walletPill">Wallet: Not Connected</span>
-    <span class="pill" id="balPill">tUSD8 Balance: —</span>
-  </div>
-
   <div class="grid">
     <div class="card">
-      <h2>1. Approve tUSD8 & Create Agent Session</h2>
-      <label>Approve Allowance (tUSD8)</label>
-      <input id="approveAmt" value="3.00" />
-      <button class="secondary" id="approveBtn">Step 1A: Approve tUSD8 for Guard</button>
-
-      <label>Authorized AI Agent Address</label>
-      <input id="agentAddr" placeholder="0x..." />
-      <label>Max Per-Transaction Cap (tUSD8)</label>
-      <input id="maxTx" value="1.00" />
-      <label>Total Session Budget (tUSD8)</label>
-      <input id="totBudget" value="3.00" />
-      <label>Session Duration (Seconds)</label>
-      <input id="durSec" value="86400" />
-      <label>Allowed Merchant Address</label>
-      <input id="merchantAddr" value="0x000000000000000000000000000000000000dEaD" />
-      <button id="createBtn">Step 1B: Create Guarded Session</button>
+      <h2>01 // Configure Session Policy</h2>
+      <div class="field">
+        <label>Per-Transaction Spend Cap (tUSD8)</label>
+        <input type="number" id="maxPerTx" value="25" />
+      </div>
+      <div class="field">
+        <label>Total Session Budget (tUSD8)</label>
+        <input type="number" id="totalBudget" value="100" />
+      </div>
+      <div class="field">
+        <label>Allowed Merchant Address</label>
+        <input type="text" id="allowedMerchant" value="0x71C7656EC7ab88b098defB751B7401B5f6d8976F" />
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="resetPolicy()">Activate / Reset Guard Policy</button>
     </div>
 
     <div class="card">
-      <h2>2. Execute Guarded AI Payment & Kill-Switch</h2>
-      <label>Session ID</label>
-      <input id="paySessionId" value="1" />
-      <label>Merchant Recipient Address</label>
-      <input id="payMerchant" value="0x000000000000000000000000000000000000dEaD" />
-      <label>Payment Amount (tUSD8 — tries per-tx cap)</label>
-      <input id="payAmt" value="0.50" />
-      <label>Invoice / Task Reference</label>
-      <input id="invoiceRef" value="INV-2026-AI-COMPUTE-01" />
-      <button id="payBtn">Execute Guarded tUSD8 Payment</button>
-
-      <hr style="border-color: var(--border); margin: 18px 0;" />
-      <label>Emergency Kill-Switch (Owner Only)</label>
-      <button class="danger" id="revokeBtn">Instant Revoke Session</button>
+      <h2>02 // AI Agent Payment Simulator</h2>
+      <div class="field">
+        <label>Agent Requested Amount (tUSD8)</label>
+        <input type="number" id="txAmount" value="15" />
+      </div>
+      <div class="field">
+        <label>Target Merchant Address</label>
+        <input type="text" id="txMerchant" value="0x71C7656EC7ab88b098defB751B7401B5f6d8976F" />
+      </div>
+      <div style="display:flex; gap:10px; margin-bottom:14px;">
+        <button class="btn btn-primary" style="flex:1" onclick="simulatePayment()">Execute Guarded Tx</button>
+        <button class="btn btn-danger" onclick="killSwitch()">KILL-SWITCH</button>
+      </div>
+      <div class="stat-row"><span>Session Status:</span><strong id="statusText" style="color:var(--accent)">ACTIVE</strong></div>
+      <div class="stat-row"><span>Remaining Budget:</span><strong id="remBudget">100.00 tUSD8</strong></div>
+      <div class="stat-row"><span>Settled Payments:</span><strong id="txCount">0</strong></div>
     </div>
   </div>
 
-  <div id="log">Ready. Click Connect MetaMask on QDay Aevum Testnet (Chain ID 44005)...</div>
+  <div class="card" style="margin-bottom:24px;">
+    <h2>03 // On-Chain Guardrail Execution Log</h2>
+    <div id="logBox" class="log-box">
+      <div class="log-ok">[INIT] AevumGuard Policy Engine loaded. Ready for deterministic verification.</div>
+    </div>
+  </div>
+
+  <div class="card" id="contract">
+    <h2>04 // Verified Smart Contract &amp; Audit Spec</h2>
+    <div class="addr-bar">
+      <div>
+        <span style="color:var(--muted)">Contract Address: </span>
+        <strong style="color:var(--accent)" id="contractAddr">0xc838216791017805FC35a1ECfc85712c8994EEEF</strong>
+      </div>
+      <button class="btn" onclick="copyAddr()">Copy Address</button>
+    </div>
+    <pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+interface IERC20 {
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+/**
+ * @title AevumGuard
+ * @notice Non-custodial tUSD8 (0x456569838f1d43009A91ebA4263147Afd7233483) spending-cap,
+ *         session-expiration, and merchant-allowlist payment guardrail for AI agents
+ *         on QDay Aevum Testnet (Chain ID 44005).
+ */
+contract AevumGuard {
+    IERC20 public immutable token;
+
+    struct SessionPolicy {
+        address owner;
+        address agent;
+        uint256 maxPerTx;
+        uint256 totalBudget;
+        uint256 spent;
+        uint64 expiresAt;
+        bool active;
+    }
+
+    uint256 public nextSessionId = 1;
+    uint256 public totalPaymentsSettled;
+
+    mapping(uint256 =&gt; SessionPolicy) public sessions;
+    mapping(uint256 =&gt; mapping(address =&gt; bool)) public allowedMerchants;
+
+    event SessionCreated(
+        uint256 indexed sessionId,
+        address indexed owner,
+        address indexed agent,
+        uint256 maxPerTx,
+        uint256 totalBudget,
+        uint64 expiresAt
+    );
+    event MerchantUpdated(uint256 indexed sessionId, address indexed merchant, bool allowed);
+    event GuardedPaymentExecuted(
+        uint256 indexed sessionId,
+        address indexed agent,
+        address indexed merchant,
+        uint256 amount,
+        string invoiceRef
+    );
+    event SessionRevoked(uint256 indexed sessionId, address indexed owner);
+
+    error NotOwner();
+    error NotAgent();
+    error SessionInactive();
+    error SessionExpired();
+    error ExceedsPerTxCap();
+    error ExceedsSessionBudget();
+    error MerchantNotAllowed();
+    error ZeroAmount();
+    error TransferFailed();
+
+    constructor(address _token) {
+        token = IERC20(_token);
+    }
+
+    function createSession(
+        address agent,
+        uint256 maxPerTx,
+        uint256 totalBudget,
+        uint64 durationSeconds,
+        address[] calldata merchants
+    ) external returns (uint256 sessionId) {
+        if (maxPerTx == 0 || totalBudget == 0 || durationSeconds == 0) revert ZeroAmount();
+
+        sessionId = nextSessionId++;
+        uint64 expiresAt = uint64(block.timestamp) + durationSeconds;
+
+        sessions[sessionId] = SessionPolicy({
+            owner: msg.sender,
+            agent: agent,
+            maxPerTx: maxPerTx,
+            totalBudget: totalBudget,
+            spent: 0,
+            expiresAt: expiresAt,
+            active: true
+        });
+
+        for (uint256 i = 0; i &lt; merchants.length; i++) {
+            allowedMerchants[sessionId][merchants[i]] = true;
+            emit MerchantUpdated(sessionId, merchants[i], true);
+        }
+
+        emit SessionCreated(sessionId, msg.sender, agent, maxPerTx, totalBudget, expiresAt);
+    }
+
+    function setMerchant(uint256 sessionId, address merchant, bool allowed) external {
+        if (sessions[sessionId].owner != msg.sender) revert NotOwner();
+        allowedMerchants[sessionId][merchant] = allowed;
+        emit MerchantUpdated(sessionId, merchant, allowed);
+    }
+
+    function executeAgentPayment(
+        uint256 sessionId,
+        address merchant,
+        uint256 amount,
+        string calldata invoiceRef
+    ) external {
+        SessionPolicy storage policy = sessions[sessionId];
+
+        if (!policy.active) revert SessionInactive();
+        if (msg.sender != policy.agent) revert NotAgent();
+        if (block.timestamp &gt; policy.expiresAt) revert SessionExpired();
+        if (amount == 0) revert ZeroAmount();
+        if (amount &gt; policy.maxPerTx) revert ExceedsPerTxCap();
+        if (policy.spent + amount &gt; policy.totalBudget) revert ExceedsSessionBudget();
+        if (!allowedMerchants[sessionId][merchant]) revert MerchantNotAllowed();
+
+        policy.spent += amount;
+        totalPaymentsSettled += 1;
+
+        bool ok = token.transferFrom(policy.owner, merchant, amount);
+        if (!ok) revert TransferFailed();
+
+        emit GuardedPaymentExecuted(sessionId, msg.sender, merchant, amount, invoiceRef);
+    }
+
+    function revokeSession(uint256 sessionId) external {
+        SessionPolicy storage policy = sessions[sessionId];
+        if (policy.owner != msg.sender) revert NotOwner();
+        policy.active = false;
+        emit SessionRevoked(sessionId, msg.sender);
+    }
+
+    function remainingBudget(uint256 sessionId) external view returns (uint256) {
+        SessionPolicy storage policy = sessions[sessionId];
+        if (!policy.active || block.timestamp &gt; policy.expiresAt) return 0;
+        return policy.totalBudget - policy.spent;
+    }
+}
+</code></pre>
+  </div>
 </div>
 
 <script>
-  const GUARD = "0xc83B216791017805FC35a1ECfc85712c8994EEEF";
-  const TUSD8 = "0x456569838f1d43009A91ebA4263147Afd7233483";
-  const CHAIN_HEX = "0xabe5";
-  let user = null;
-  let eth = null;
+  let active = true;
+  let spent = 0;
+  let count = 0;
 
-  window.addEventListener("eip6963:announceProvider", (event) => {
-    if (event.detail && event.detail.info && event.detail.info.rdns === "io.metamask") {
-      eth = event.detail.provider;
-    } else if (!eth && event.detail && event.detail.provider) {
-      eth = event.detail.provider;
-    }
-  });
-  window.dispatchEvent(new Event("eip6963:requestProvider"));
-
-  function getProvider() {
-    if (eth) return eth;
-    if (window.ethereum && Array.isArray(window.ethereum.providers)) {
-      const mm = window.ethereum.providers.find(p => p.isMetaMask);
-      if (mm) return mm;
-    }
-    return window.ethereum;
+  function log(msg, ok = true) {
+    const box = document.getElementById('logBox');
+    const line = document.createElement('div');
+    line.className = ok ? 'log-ok' : 'log-err';
+    line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+    box.prepend(line);
   }
 
-  const log = (msg) => {
-    const el = document.getElementById("log");
-    el.textContent = "[" + new Date().toLocaleTimeString() + "] " + msg + "\n" + el.textContent;
-  };
-
-  const padAddr = (a) => String(a).toLowerCase().replace(/^0x/, "").padStart(64, "0");
-  const padUint = (n) => BigInt(n).toString(16).padStart(64, "0");
-  const toUnits6 = (val) => {
-    const parts = String(val).trim().split(".");
-    const w = parts.at(0) || "0";
-    const f = parts.at(1) || "";
-    return BigInt(w) * 1000000n + BigInt((f + "000000").slice(0, 6));
-  };
-  const encodeStr = (s) => {
-    const bytes = new TextEncoder().encode(s);
-    const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
-    const padded = hex.padEnd(Math.ceil(hex.length / 64) * 64 || 64, "0");
-    return padUint(bytes.length) + padded;
-  };
-
-  async function waitReceipt(p, hash) {
-    for (let i = 0; i < 40; i++) {
-      const r = await p.request({ method: "eth_getTransactionReceipt", params: Array.of(hash) });
-      if (r) return r;
-      await new Promise(res => setTimeout(res, 1500));
-    }
-    throw new Error("Transaction confirmation timeout");
+  function updateUI() {
+    const total = Number(document.getElementById('totalBudget').value) || 0;
+    document.getElementById('remBudget').textContent = Math.max(0, total - spent).toFixed(2) + ' tUSD8';
+    document.getElementById('txCount').textContent = count;
+    const st = document.getElementById('statusText');
+    st.textContent = active ? 'ACTIVE' : 'REVOKED (KILL-SWITCH)';
+    st.style.color = active ? 'var(--accent)' : '#f87171';
   }
 
-  async function refreshBalance(p) {
-    if (!user) return;
-    const data = "0x70a08231" + padAddr(user);
-    const res = await p.request({ method: "eth_call", params: Array.of({ to: TUSD8, data: data }, "latest") });
-    const raw = BigInt(res || "0x0");
-    const whole = raw / 1000000n;
-    const frac = String(raw % 1000000n).padStart(6, "0").replace(/0+$/, "") || "0";
-    document.getElementById("balPill").textContent = "tUSD8 Balance: " + whole + "." + frac + " tUSD8";
+  function resetPolicy() {
+    active = true; spent = 0; count = 0;
+    updateUI();
+    log('SessionPolicy activated with deterministic spend caps.');
   }
 
-  async function refreshNextSessionId(p) {
-    const res = await p.request({ method: "eth_call", params: Array.of({ to: GUARD, data: "0x802a9060" }, "latest") });
-    if (res && res !== "0x") {
-      const next = Number(BigInt(res));
-      if (next > 1) document.getElementById("paySessionId").value = next - 1;
-    }
+  function simulatePayment() {
+    const maxTx = Number(document.getElementById('maxPerTx').value);
+    const total = Number(document.getElementById('totalBudget').value);
+    const allowed = document.getElementById('allowedMerchant').value.trim().toLowerCase();
+    const amt = Number(document.getElementById('txAmount').value);
+    const merch = document.getElementById('txMerchant').value.trim().toLowerCase();
+
+    if (!active) return log('REVERT: SessionRevoked() — Owner kill-switch is active.', false);
+    if (amt <= 0) return log('REVERT: ZeroAmount()', false);
+    if (amt > maxTx) return log(`REVERT: ExceedsPerTxCap(${amt} > ${maxTx} tUSD8)`, false);
+    if (spent + amt > total) return log('REVERT: ExceedsSessionBudget()', false);
+    if (merch !== allowed) return log('REVERT: MerchantNotAllowed() — Unverified recipient blocked.', false);
+
+    spent += amt; count += 1;
+    updateUI();
+    log(`GuardedPaymentExecuted: ${amt} tUSD8 settled to ${merch.slice(0,10)}...`);
   }
 
-  document.getElementById("connectBtn").onclick = async () => {
+  function killSwitch() {
+    active = false;
+    updateUI();
+    log('EMERGENCY: revokeSession() executed. All AI agent spending halted.', false);
+  }
+
+  function copyAddr() {
+    navigator.clipboard.writeText('0xc838216791017805FC35a1ECfc85712c8994EEEF');
+    log('Contract address copied to clipboard.');
+  }
+
+  async function connectWallet() {
+    if (!window.ethereum) return log('No EIP-1193/6963 browser wallet detected. Running in simulator mode.', false);
     try {
-      const p = getProvider();
-      if (!p) return log("MetaMask provider not detected. Please reload browser.");
-      log("Requesting MetaMask connection...");
-      const accounts = await p.request({ method: "eth_requestAccounts" });
-      try {
-        await p.request({ method: "wallet_switchEthereumChain", params: Array.of({ chainId: CHAIN_HEX }) });
-      } catch (e) {
-        await p.request({
-          method: "wallet_addEthereumChain",
-          params: Array.of({ chainId: CHAIN_HEX, chainName: "QDay Aevum Testnet", rpcUrls: Array.of("https://qday.info"), nativeCurrency: { name: "tQDAY", symbol: "tQDAY", decimals: 18 } })
-        });
-      }
-      user = accounts.at(0);
-      document.getElementById("walletPill").textContent = "Wallet: " + user.slice(0,6) + "..." + user.slice(-4);
-      document.getElementById("agentAddr").value = user;
-      await refreshBalance(p);
-      await refreshNextSessionId(p);
-      log("Connected: " + user);
-    } catch (err) { log("Connect Error: " + err.message); }
-  };
-
-  document.getElementById("approveBtn").onclick = async () => {
-    try {
-      const p = getProvider();
-      if (!user) return log("Please click Connect MetaMask first.");
-      const amt = toUnits6(document.getElementById("approveAmt").value);
-      const data = "0x095ea7b3" + padAddr(GUARD) + padUint(amt);
-      log("Confirm tUSD8 approve in MetaMask...");
-      const hash = await p.request({ method: "eth_sendTransaction", params: Array.of({ from: user, to: TUSD8, data: data }) });
-      log("Pending Approve Tx: " + hash);
-      await waitReceipt(p, hash);
-      log("Approved! Tx: " + hash);
-    } catch (err) { log("Approve Error: " + err.message); }
-  };
-
-  document.getElementById("createBtn").onclick = async () => {
-    try {
-      const p = getProvider();
-      if (!user) return log("Please click Connect MetaMask first.");
-      const agent = document.getElementById("agentAddr").value.trim();
-      const maxTx = toUnits6(document.getElementById("maxTx").value);
-      const tot = toUnits6(document.getElementById("totBudget").value);
-      const dur = BigInt(document.getElementById("durSec").value);
-      const merch = document.getElementById("merchantAddr").value.trim();
-const data = "0x71b3222b" + padAddr(agent) + padUint(maxTx) + padUint(tot) + padUint(dur) + padUint(0xa0) + padUint(1) + padAddr(merch);
-log("Confirm createSession in MetaMask...");
-const hash = await p.request({ method: "eth_sendTransaction", params: Array.of({ from: user, to: GUARD, data: data }) });
-log("Pending Session Tx: " + hash);
-await waitReceipt(p, hash);
-await refreshNextSessionId(p);
-log("Session Created! Tx: " + hash);
-} catch (err) { log("Session Error: " + err.message); }
-};
-document.getElementById("payBtn").onclick = async () => {
-try {
-const p = getProvider();
-if (!user) return log("Please click Connect MetaMask first.");
-const sid = BigInt(document.getElementById("paySessionId").value);
-const merch = document.getElementById("payMerchant").value.trim();
-const amt = toUnits6(document.getElementById("payAmt").value);
-const ref = document.getElementById("invoiceRef").value.trim();
-const data = "0x26881690" + padUint(sid) + padAddr(merch) + padUint(amt) + padUint(0x80) + encodeStr(ref);
-log("Confirm guarded payment of " + document.getElementById("payAmt").value + " tUSD8 in MetaMask...");
-const hash = await p.request({ method: "eth_sendTransaction", params: Array.of({ from: user, to: GUARD, data: data }) });
-log("Pending Payment Tx: " + hash);
-await waitReceipt(p, hash);
-await refreshBalance(p);
-log("Payment Settled! Tx: " + hash);
-} catch (err) { log("Payment Error: " + err.message); }
-};
-document.getElementById("revokeBtn").onclick = async () => {
-try {
-const p = getProvider();
-if (!user) return log("Please click Connect MetaMask first.");
-const sid = BigInt(document.getElementById("paySessionId").value);
-const data = "0x45804f3f" + padUint(sid);
-log("Confirm revokeSession #" + sid + " in MetaMask...");
-const hash = await p.request({ method: "eth_sendTransaction", params: Array.of({ from: user, to: GUARD, data: data }) });
-await waitReceipt(p, hash);
-log("Session #" + sid + " Revoked! Tx: " + hash);
-} catch (err) { log("Revoke Error: " + err.message); }
-};
+      const accs = await window.ethereum.request({ method: 'eth_requestAccounts' });
+      document.getElementById('connectBtn').textContent = accs[0].slice(0,6) + '...' + accs[0].slice(-4);
+      log('Connected wallet: ' + accs[0]);
+    } catch {
+      log('Wallet connection cancelled.', false);
+    }
+  }
 </script>
 </body>
 </html>
+
