@@ -289,6 +289,8 @@ contract AevumGuard {
 }
 </code></pre>
   </div>
+
+  <div class="card" id="help" style="margin-top:24px;"><h2>05 // HELP, ARCHITECTURE &amp; STEP-BY-STEP USER GUIDE</h2><p style="font-size:12px;color:#a1a1aa;margin-bottom:12px;">AevumGuard enforces deterministic on-chain guardrails for autonomous AI agents settling tUSD8 payments on QDAY Aevum Testnet (Chain ID 44005). Funds remain 100% non-custodial in your wallet until a payment satisfies every policy rule.</p><p style="font-size:12px;color:#a1a1aa;margin-bottom:12px;"><strong style="color:#bef264;">Step 1 — Configure Session Policy:</strong> Set the maximum amount per transaction (Per-Tx Spend Cap), the cumulative session limit (Total Session Budget), and the verified recipient wallet (Allowed Merchant Address), then click Activate.</p><p style="font-size:12px;color:#a1a1aa;margin-bottom:12px;"><strong style="color:#bef264;">Step 2 — Simulate &amp; Verify Guardrails:</strong> Test valid payouts or try exceeding the cap / sending to an unapproved address to verify automatic smart-contract reverts (ExceedsPerTxCap, MerchantNotAllowed).</p><p style="font-size:12px;color:#a1a1aa;"><strong style="color:#bef264;">Step 3 — Emergency Kill-Switch &amp; Audit:</strong> Click the red KILL-SWITCH button at any time to execute revokeSession() and immediately freeze agent spending, or inspect the verified Solidity source code in Panel 04 above.</p></div>
 </div>
 
 <script>
@@ -361,4 +363,5 @@ contract AevumGuard {
 </script>
 </body>
 </html>
+
 
