@@ -31,4 +31,5 @@
 
 ### Decentralized IPFS Hosting
 * **Immutable CID:** `bafybeialer6yagqin2e5q3djqoacebbtesdygtn6x4oemkxmtjhbxxkple`
-* **Public IPFS Gateway:** https://ipfs.io
+* **Public IPFS Gateway:** https://ipfs.io/ipfs/bafybeialer6yagqin2e5q3djqoacebbtesdygtn6x4oemkxmtjhbxxkple/
+
