@@ -28,3 +28,7 @@
 4. **Merchant Allowlists (`allowedMerchants`):** Restricts payouts strictly to pre-approved merchant addresses (`MerchantNotAllowed`).
 5. **Instant Owner Kill-Switch (`revokeSession`):** Allows the wallet owner to revoke agent access in a single transaction (`SessionRevoked`).
 
+
+### Decentralized IPFS Hosting
+* **Immutable CID:** `\`
+* **Public IPFS Gateway:** []()
